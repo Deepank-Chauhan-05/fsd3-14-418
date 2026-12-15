@@ -1,16 +1,17 @@
-import { useState } from "react"
+import { useState } from "react";
+
 const MyButton = () => {
-    const [counter, setCounter] = useState(0);
-    const handleClick = () => {
-        setCounter(counter + 1);
-    };
-    return (
-        <>
-            <button onClick={handleClick}>
-                Clicked{counter}
-            </button>
-        </>
-    );
+  const [counter, setCounter] = useState(0);
+
+  const handleClick = () => {
+    setCounter(counter + 1);
+  };
+
+  return (
+    <button onClick={handleClick}>
+      Clicked {counter}
+    </button>
+  );
 };
 
 export default MyButton;
