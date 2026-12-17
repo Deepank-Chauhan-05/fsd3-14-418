@@ -1,57 +1,70 @@
 import { useEffect, useState } from "react";
 
-export default function Products() {
+const Products = () => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
+  const loadProducts = async () => {
+    try {
+      const res = await fetch("https://dummyjson.com/products");
+      const data = await res.json();
+      setProducts(data.products);
+      console.log(data.products);
+    } catch (error) {
+      console.log("Error:", error);
+    }
+  };
   useEffect(() => {
-    fetch("https://dummyjson.com")
-      .then((res) => res.json())
-      .then((data) => {
-        setProducts(data.products);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching products:", err);
-        setLoading(false);
-      });
+    loadProducts();
   }, []);
 
-  if (loading) {
-    return <p className="text-center mt-10 text-lg font-semibold">Loading products...</p>;
-  }
-
   return (
-    <div className="p-6 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
-        Product Catalog
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <h1 className="mb-6 text-center text-2xl font-bold tracking-tight text-gray-900">
+        Total {products.length} Products found
       </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {products.map((product) => (
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {products.map((item) => (
           <div
-            key={product.id}
-            className="bg-white rounded-lg shadow-md p-4 flex flex-col justify-between"
+            key={item.id ?? item.title}
+            className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
           >
             <img
-              src={product.thumbnail}
-              alt={product.title}
-              className="w-full h-48 object-cover rounded-md mb-4"
+              src={item.thumbnail}
+              alt={item.title}
+              className="h-48 w-full object-cover bg-gray-100"
             />
-            <div>
-              <h2 className="text-lg font-semibold text-gray-800">{product.title}</h2>
-              <p className="text-sm text-gray-500 line-clamp-2 mt-1">
-                {product.description}
+
+            <div className="flex flex-1 flex-col p-4">
+              <div className="mb-2 flex items-start justify-between gap-2">
+                <h2 className="line-clamp-1 text-base font-semibold text-gray-900">
+                  {item.title}
+                </h2>
+                <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+                  ★ {item.rating}
+                </span>
+              </div>
+
+              <p className="mb-4 line-clamp-2 text-sm text-gray-600">
+                {item.description}
               </p>
-            </div>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xl font-bold text-blue-600">${product.price}</span>
-              <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                ★ {product.rating}
-              </span>
+
+              <div className="mt-auto flex items-center justify-between pt-2">
+                <span className="text-lg font-bold text-gray-900">
+                  ${item.price}
+                </span>
+
+                <button
+                  type="button"
+                  className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 active:scale-[0.99]"
+                >
+                  Add to Cart
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
     </div>
   );
-}
+};
+export default Products;
